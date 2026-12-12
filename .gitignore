@@ -1,1 +1,23 @@
+# Dependencias
 node_modules/
+
+# Claves y configuración local (usa los .env.example como plantilla)
+.env
+.env.*
+!.env.example
+.totp.json
+totp-qr.png
+
+# Bases de datos locales
+*.db
+*.db-journal
+*.sqlite
+
+# Builds y respaldos
+build/
+build_backup/
+*.bak
+*.backup
+
+# Sistema
+.DS_Store

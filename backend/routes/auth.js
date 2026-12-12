@@ -4,6 +4,7 @@ const express = require('express');
 const jwt     = require('jsonwebtoken');
 const bcrypt  = require('bcrypt');
 const db      = require('../db');
+const { requireAuth } = require('../middleware/auth');
 require('dotenv').config();
 
 const router = express.Router();
@@ -260,7 +261,7 @@ router.get('/usuario', async (req, res) => {
 });
 
 // ------ ENDPOINT TEMPORAL PARA CORREGIR ESTADOS ------
-router.post('/fix-user-states', async (req, res) => {
+router.post('/fix-user-states', requireAuth, async (req, res) => {
   try {
     // Actualizar todos los registros en usuarios_grupos que no tengan estado o sea NULL a 'activo'
     const [result] = await db.promise().query(
@@ -281,4 +282,4 @@ router.post('/fix-user-states', async (req, res) => {
   }
 });
 
-module.exports = router;
+module.exports = router;

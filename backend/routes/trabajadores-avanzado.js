@@ -5,33 +5,8 @@ const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
 // Middleware de autenticación
-const authenticateToken = (req, res, next) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
-
-  console.log('🔍 Verificando token:', { 
-    hasAuthHeader: !!authHeader, 
-    hasToken: !!token,
-    tokenPreview: token ? token.substring(0, 20) + '...' : 'No token'
-  });
-
-  if (!token) {
-    return res.status(401).json({ error: 'Token requerido' });
-  }
-
-  jwt.verify(token, process.env.SECRET_KEY, (err, user) => {
-    if (err) {
-      console.error('❌ Error verificando token:', {
-        error: err.message,
-        secretKey: process.env.SECRET_KEY ? 'Definido' : 'No definido'
-      });
-      return res.status(403).json({ error: 'Token inválido' });
-    }
-    console.log('✅ Token verificado exitosamente:', { userId: user.id, email: user.email });
-    req.user = user;
-    next();
-  });
-};
+// Control de login compartido (ver middleware/auth.js)
+const { requireAuth: authenticateToken } = require('../middleware/auth');
 
 // GET /api/trabajadores-avanzado - Listar todos los trabajadores del grupo
 router.get('/', authenticateToken, async (req, res) => {

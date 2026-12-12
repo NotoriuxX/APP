@@ -11,11 +11,14 @@ const estadosRouter = require('./routes/estados');
 const photocopyRoutes = require('./routes/photocopies');
 const dashboardImprRouter = require('./routes/dashboardImpresiones');
 const configuracionRouter = require('./routes/configuracion');
-const authRouter = require('./routes/auth');
 const gruposRouter = require('./routes/grupos');
 const permisosRouter = require('./routes/permisos');
 const rolesRouter = require('./routes/roles');
 const db = require("./db");
+const { requireAuth, getSecretKey } = require("./middleware/auth");
+
+// Si falta SECRET_KEY el servidor no arranca (antes algunas rutas usaban una clave por defecto).
+getSecretKey();
 
 const app = express();
 const PORT = 3300;
@@ -41,7 +44,17 @@ app.use((req, res, next) => {
     next();
 });
 
-// Rutas
+// Rutas públicas: solo login, registro y datos del propio usuario.
+// auth.js valida el token por su cuenta en /usuario y /auth/usuario,
+// y exige login en /fix-user-states.
+// Se monta en /api/auth y en /api porque el frontend usa ambas rutas
+// (/api/auth/login y /api/auth/usuario).
+app.use("/api/auth", authRoutes);
+app.use("/api", authRoutes);
+
+// Desde aquí, toda la API exige un token válido.
+app.use("/api", requireAuth);
+
 app.use('/api/estados', estadosRouter);
 app.use("/api/inventarios", inventariosRouter);
 app.use("/api/categorias", categoriasRouter);
@@ -49,8 +62,6 @@ app.use("/api/secciones", seccionesRouter);
 app.use("/api/trabajadores", trabajadoresRoutes);
 app.use("/api/trabajadores-avanzado", trabajadoresAvanzadoRoutes);
 app.use('/api/photocopies', photocopyRoutes);
-app.use("/api/auth", authRoutes);
-app.use('/api', authRouter);
 app.use('/api', gruposRouter);
 app.use('/api/permisos', permisosRouter);
 app.use('/api/roles', rolesRouter);

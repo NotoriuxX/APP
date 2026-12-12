@@ -3,23 +3,8 @@ const router = express.Router();
 const db = require('../db'); // Conexión a la base de datos
 
 // Middleware para verificar token
-const verificarToken = (req, res, next) => {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return res.status(401).json({ message: 'Token no proporcionado' });
-    }
-
-    const token = authHeader.substring(7);
-    const jwt = require('jsonwebtoken');
-    
-    try {
-        const decoded = jwt.verify(token, process.env.SECRET_KEY || 'tu_clave_secreta');
-        req.usuario = decoded;
-        next();
-    } catch (error) {
-        return res.status(401).json({ message: 'Token inválido' });
-    }
-};
+// Control de login compartido (ver middleware/auth.js)
+const { requireAuth: verificarToken } = require('../middleware/auth');
 
 // Obtener todos los inventarios
 router.get('/', (req, res) => {
@@ -251,4 +236,4 @@ router.get('/permissions', verificarToken, async (req, res) => {
     }
 });
 
-module.exports = router;
+module.exports = router;

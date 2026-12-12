@@ -28,21 +28,8 @@ const DEBUG_MODE = process.env.PHOTOCOPIES_DEBUG === 'true';
 
 // ================== 3. Middleware ==================
 // Autenticación JWT
-const verificarToken = (req, res, next) => {
-  const bearerHeader = req.headers['authorization'];
-  if (!bearerHeader) {
-    return res.status(401).json({ message: 'Token no proporcionado' });
-  }
-  const token = bearerHeader.split(' ')[1];
-  try {
-    const decoded = jwt.verify(token, process.env.SECRET_KEY);
-    // Estandarizamos a req.usuario
-    req.usuario = decoded;
-    next();
-  } catch (err) {
-    return res.status(403).json({ message: 'Token inválido o expirado' });
-  }
-};
+// Control de login compartido (ver middleware/auth.js)
+const { requireAuth: verificarToken } = require('../middleware/auth');
 
 // Wrapper para rutas async (reduce try/catch repetido) - opcional de uso puntual
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -480,4 +467,4 @@ router.delete('/:id', verificarToken, asyncRoute(async (req, res) => {
 }));
 
 // ================== 6. Export ==================
-module.exports = router;
+module.exports = router;
