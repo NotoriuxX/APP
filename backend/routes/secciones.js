@@ -4,20 +4,8 @@ const db = require('../db'); // Conexión a la base de datos
 const jwt = require('jsonwebtoken');
 
 // Middleware para verificar JWT
-const verificarToken = (req, res, next) => {
-    const bearerHeader = req.headers['authorization'];
-    if (!bearerHeader) {
-        return res.status(401).json({ message: 'Token no proporcionado' });
-    }
-    const token = bearerHeader.split(' ')[1];
-    try {
-        const decoded = jwt.verify(token, process.env.SECRET_KEY);
-        req.usuario = decoded;
-        next();
-    } catch (err) {
-        return res.status(403).json({ message: 'Token inválido o expirado' });
-    }
-};
+// Control de login compartido (ver middleware/auth.js)
+const { requireAuth: verificarToken } = require('../middleware/auth');
 
 // Función helper para verificar permisos específicos
 const verificarPermiso = async (usuarioId, permiso) => {

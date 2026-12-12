@@ -20,7 +20,7 @@ services:
       - DB_HOST=db
       - DB_PORT=3306
       - DB_USER=root
-      - DB_PASSWORD=Gladiadorin12.
+      - DB_PASSWORD=${DB_PASSWORD}
       - DB_NAME=inventario
       - SECRET_KEY=${SECRET_KEY}
     ports:
@@ -33,17 +33,17 @@ services:
     image: mysql:8
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: Gladiadorin12.
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: inventario
       MYSQL_USER: inventario_user
-      MYSQL_PASSWORD: Gladiadorin12.
+      MYSQL_PASSWORD: ${MYSQL_USER_PASSWORD}
     ports:
       - "3307:3306"
     volumes:
       - inventario-data:/var/lib/mysql           # datos persistentes
       - ./db/init:/docker-entrypoint-initdb.d     # scripts .sql de inicialización
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pGladiadorin12."]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD}"]
       timeout: 20s
       retries: 10
 

@@ -12,29 +12,12 @@ pkill -f "npm.*start" 2>/dev/null || true
 cd "$(dirname "$0")"
 echo "📁 Directorio actual: $(pwd)"
 
-# Verificar y crear archivo .env si no existe
+# Verificar que exista el archivo .env (las claves nunca van en el repo)
 if [ ! -f ".env" ]; then
-    echo "📝 Creando archivo .env..."
-    cat > .env << EOF
-# Configuración de la base de datos local
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=
-DB_NAME=inventario
-
-# Clave secreta para JWT
-SECRET_KEY=inventario-secret-key-2024-production-secure
-
-# Configuración del servidor
-PORT=3300
-NODE_ENV=development
-
-# Debug de fotocopias (opcional)
-PHOTOCOPIES_DEBUG=false
-EOF
+    echo "❌ Falta backend/.env. Copia backend/.env.example a backend/.env y completa tus claves."
+    exit 1
 else
-    echo "✅ Archivo .env ya existe"
+    echo "✅ Archivo .env encontrado"
 fi
 
 # Instalar dependencias si es necesario
