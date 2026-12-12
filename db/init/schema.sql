@@ -5,6 +5,7 @@ CREATE DATABASE IF NOT EXISTS inventario
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 USE inventario;
+SET NAMES utf8mb4;
 
 /* =============================================================
    0) USUARIOS (global)
@@ -481,6 +482,7 @@ CREATE TABLE IF NOT EXISTS tipos_hoja (
   nombre VARCHAR(100) NOT NULL,
   descripcion TEXT,
   costo_unitario DECIMAL(10,2) NOT NULL,
+  activo TINYINT(1) DEFAULT 1,
   creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   actualizado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY ux_tipos_hoja_nombre (nombre)
