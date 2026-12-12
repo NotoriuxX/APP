@@ -5,7 +5,7 @@ const db = require('../db');
 // Obtener todos los módulos con sus permisos
 router.get('/modulos', async (req, res) => {
   try {
-    const [modules] = await db.query(`
+    const [modules] = await db.promise().query(`
       SELECT 
         ms.id,
         ms.codigo,
@@ -20,7 +20,7 @@ router.get('/modulos', async (req, res) => {
 
     // Para cada módulo, obtener sus permisos
     const modulesWithPermissions = await Promise.all(modules.map(async (module) => {
-      const [permissions] = await db.query(`
+      const [permissions] = await db.promise().query(`
         SELECT 
           pm.id,
           pm.codigo,
@@ -51,7 +51,7 @@ router.get('/roles/:rolId/permisos', async (req, res) => {
   const { rolId } = req.params;
   
   try {
-    const [permissions] = await db.query(`
+    const [permissions] = await db.promise().query(`
       SELECT 
         CONCAT(ms.codigo, '.', pm.codigo) as permiso_completo
       FROM roles_permisos rp
@@ -80,7 +80,7 @@ router.put('/roles/:rolId/permisos', async (req, res) => {
     await db.beginTransaction();
 
     // Eliminar permisos existentes del rol
-    await db.query('DELETE FROM roles_permisos WHERE rol_id = ?', [rolId]);
+    await db.promise().query('DELETE FROM roles_permisos WHERE rol_id = ?', [rolId]);
 
     // Insertar nuevos permisos
     if (permisos && permisos.length > 0) {
@@ -92,7 +92,7 @@ router.put('/roles/:rolId/permisos', async (req, res) => {
         WHERE CONCAT(ms.codigo, '.', pm.codigo) IN (?)
       `;
 
-      await db.query(permisosQuery, [
+      await db.promise().query(permisosQuery, [
         rolId, 
         req.user?.id || null, 
         permisos
